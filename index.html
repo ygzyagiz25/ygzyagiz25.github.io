@@ -193,9 +193,13 @@
             <input type="text" class="form-control" id="name" required>
           </div>
           <div class="mb-3">
-            <label for="email" class="form-label" data-tr="E-posta" data-en="Email">E-posta</label>
-            <input type="email" class="form-control" id="email" required>
-          </div>
+  <label for="email" class="form-label" data-tr="E-posta" data-en="Email">E-posta</label>
+  <div class="email-input-wrap">
+    <input type="email" class="form-control" id="email" required>
+    <button type="button" id="resendOtpBtn" class="btn-resend" style="display: none;" data-tr="Tekrar Gönder" data-en="Resend">Tekrar Gönder</button>
+  </div>
+</div>
+ 
           <div class="mb-3">
             <label for="message" class="form-label" data-tr="Mesaj" data-en="Message">Mesaj</label>
             <textarea class="form-control" id="message" rows="4" required></textarea>
