@@ -1,28 +1,30 @@
 document.addEventListener('DOMContentLoaded', function () {
-  // Footer yılı
+  // 1. Footer yılı
   var yearEl = document.getElementById('year');
   if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-  // Navbar: scroll edince arka planı belirginleştir
+  // 2. Navbar scroll efekti
   var nav = document.getElementById('mainNav');
-  window.addEventListener('scroll', function () {
-    nav.classList.toggle('scrolled', window.scrollY > 10);
-  });
+  if (nav) {
+    window.addEventListener('scroll', function () {
+      nav.classList.toggle('scrolled', window.scrollY > 10);
+    });
+  }
 
-  // Mobil menüde bir linke tıklanınca menüyü kapat
+  // 3. Mobil menü linke tıklanınca kapansın
   var navLinks = document.querySelectorAll('#navMenu .nav-link');
   var collapseEl = document.getElementById('navMenu');
   navLinks.forEach(function (link) {
     link.addEventListener('click', function () {
-      if (collapseEl.classList.contains('show') && window.bootstrap) {
+      if (collapseEl && collapseEl.classList.contains('show') && window.bootstrap) {
         bootstrap.Collapse.getOrCreateInstance(collapseEl).hide();
       }
     });
   });
 
-  // Scroll sırasında aktif bölümün linkini vurgula
+  // 4. Scroll sırasında aktif menü vurgusu
   var sections = document.querySelectorAll('section[id], header[id]');
-  if ('IntersectionObserver' in window) {
+  if ('IntersectionObserver' in window && sections.length) {
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
@@ -36,75 +38,157 @@ document.addEventListener('DOMContentLoaded', function () {
     sections.forEach(function (sec) { observer.observe(sec); });
   }
 
-  // ---- EmailJS ayarları ----
-  // https://www.emailjs.com üzerinden ücretsiz hesap açıp Gmail'inizi bağlayın,
-  // bir şablon oluşturun ve aşağıdaki 3 değeri kendi bilgilerinizle değiştirin.
+  // 5. TR / EN Dil Değiştirici
+  var currentLang = localStorage.getItem('siteLang') || 'tr';
+  var langBtn = document.getElementById('langToggle');
+
+  function applyLanguage(lang) {
+    currentLang = lang;
+    localStorage.setItem('siteLang', lang);
+    document.documentElement.lang = lang;
+
+    document.querySelectorAll('[data-tr][data-en]').forEach(function (el) {
+      el.textContent = el.getAttribute('data-' + lang);
+    });
+
+    document.querySelectorAll('[data-tr-placeholder][data-en-placeholder]').forEach(function (el) {
+      el.placeholder = el.getAttribute('data-' + lang + '-placeholder');
+    });
+
+    if (langBtn) {
+      langBtn.textContent = lang === 'tr' ? 'EN' : 'TR';
+    }
+  }
+
+  if (langBtn) {
+    langBtn.addEventListener('click', function () {
+      applyLanguage(currentLang === 'tr' ? 'en' : 'tr');
+    });
+    applyLanguage(currentLang);
+  }
+
+  // 6. EmailJS Ayarları
   var EMAILJS_PUBLIC_KEY = 'DVL6JpL9Cfb1aJmGk';
   var EMAILJS_SERVICE_ID = 'service_3ur11jo';
-  var EMAILJS_TEMPLATE_ID = 'template_cjr1yjl';
+  var EMAILJS_MSG_TEMPLATE_ID = 'template_cjr1yjl'; // Sana gelen mesaj şablonu
+  var EMAILJS_OTP_TEMPLATE_ID = 'template_1jf2pev'; // Ziyaretçiye giden 6 haneli kod şablonu
+
   if (window.emailjs) {
     emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
   }
 
-  // --- İLETİŞİM FORMU: rastgele matematik doğrulaması + EmailJS ile gönderim ---
-  var num1, num2;
-  var captchaLabel = document.getElementById('captchaLabel');
-  var captchaInput = document.getElementById('captcha');
-  var feedback = document.getElementById('formFeedback');
+  // 7. İki Aşamalı E-posta Doğrulamalı İletişim Formu
   var form = document.getElementById('contactForm');
+  if (!form) return;
 
-  function newCaptcha() {
-    num1 = Math.floor(Math.random() * 9) + 1;
-    num2 = Math.floor(Math.random() * 9) + 1;
-    captchaLabel.textContent = 'Doğrulama: ' + num1 + ' + ' + num2 + ' = ?';
-    captchaInput.value = '';
-  }
-  newCaptcha();
+  var feedback = document.getElementById('formFeedback');
+  var otpBox = document.getElementById('otpBox');
+  var otpInput = document.getElementById('otpCode');
+  var submitBtn = form.querySelector('button[type="submit"]');
+
+  var generatedOtp = null;
+  var otpExpiresAt = 0;
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     feedback.textContent = '';
     feedback.className = 'form-feedback';
 
-    // Honeypot alanı doluysa bot kabul edip sessizce çık
-    var honeypot = document.getElementById('website').value;
-    if (honeypot) return;
+    var honeypot = document.getElementById('website');
+    if (honeypot && honeypot.value) return;
 
     var name = document.getElementById('name').value.trim();
     var email = document.getElementById('email').value.trim();
     var message = document.getElementById('message').value.trim();
-    var answer = parseInt(captchaInput.value, 10);
 
     if (!name || !email || !message) {
-      feedback.textContent = 'Lütfen tüm alanları doldurun.';
+      feedback.textContent = currentLang === 'tr' ? 'Lütfen tüm alanları doldurun.' : 'Please fill in all fields.';
       feedback.classList.add('error');
       return;
     }
 
-    if (answer !== num1 + num2) {
-      feedback.textContent = 'Doğrulama hatalı, lütfen tekrar deneyin.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      feedback.textContent = currentLang === 'tr' ? 'Geçerli bir e-posta adresi girin.' : 'Please enter a valid email address.';
       feedback.classList.add('error');
-      newCaptcha();
       return;
     }
 
-    var submitBtn = form.querySelector('button[type="submit"]');
+    // AŞAMA 1: Henüz doğrulama kodu gönderilmediyse mailine 6 haneli kod yolla
+    if (!generatedOtp) {
+      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+      otpExpiresAt = Date.now() + 15 * 60 * 1000;
+
+      var expireTimeStr = new Date(otpExpiresAt).toLocaleTimeString('tr-TR', {
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = currentLang === 'tr' ? 'Kod Gönderiliyor...' : 'Sending Code...';
+
+      emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_OTP_TEMPLATE_ID, {
+        email: email,
+        passcode: generatedOtp,
+        time: expireTimeStr
+      }).then(function () {
+        if (otpBox) otpBox.style.display = 'block';
+        document.getElementById('email').readOnly = true;
+        feedback.textContent = currentLang === 'tr'
+          ? 'E-posta adresinize 6 haneli doğrulama kodu gönderildi. Lütfen kodu girip onaylayın.'
+          : 'A 6-digit verification code has been sent to your email. Please enter it to confirm.';
+        feedback.classList.add('success');
+        submitBtn.textContent = currentLang === 'tr' ? 'Kodu Onayla ve Mesajı Gönder' : 'Verify Code & Send Message';
+      }).catch(function () {
+        generatedOtp = null;
+        feedback.textContent = currentLang === 'tr' ? 'Doğrulama kodu gönderilemedi, tekrar deneyin.' : 'Failed to send verification code, please try again.';
+        feedback.classList.add('error');
+        submitBtn.textContent = currentLang === 'tr' ? 'Doğrulama Kodu Gönder' : 'Send Verification Code';
+      }).finally(function () {
+        submitBtn.disabled = false;
+      });
+
+      return;
+    }
+
+    // AŞAMA 2: Kod gönderildiyse girilen kodu kontrol et ve mesajı gönder
+    var enteredCode = otpInput ? otpInput.value.trim() : '';
+
+    if (Date.now() > otpExpiresAt) {
+      generatedOtp = null;
+      if (otpBox) otpBox.style.display = 'none';
+      document.getElementById('email').readOnly = false;
+      feedback.textContent = currentLang === 'tr' ? 'Kodun süresi doldu. Lütfen tekrar kod isteyin.' : 'Code expired. Please request a new code.';
+      feedback.classList.add('error');
+      submitBtn.textContent = currentLang === 'tr' ? 'Doğrulama Kodu Gönder' : 'Send Verification Code';
+      return;
+    }
+
+    if (enteredCode !== generatedOtp) {
+      feedback.textContent = currentLang === 'tr' ? 'Doğrulama kodu hatalı, mailinizi kontrol edin.' : 'Invalid verification code, please check your email.';
+      feedback.classList.add('error');
+      return;
+    }
+
     submitBtn.disabled = true;
-    feedback.textContent = 'Gönderiliyor...';
+    submitBtn.textContent = currentLang === 'tr' ? 'Mesaj Gönderiliyor...' : 'Sending Message...';
 
-    emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+    emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_MSG_TEMPLATE_ID, {
       name: name,
       email: email,
       time: new Date().toLocaleString('tr-TR'),
       message: message
     }).then(function () {
-      feedback.textContent = 'Mesajınız gönderildi, teşekkürler!';
-      feedback.className = 'form-feedback success';
+      feedback.textContent = currentLang === 'tr' ? 'E-postanız doğrulandı ve mesajınız gönderildi, teşekkürler!' : 'Email verified and message sent, thank you!';
+      feedback.classList.add('success');
       form.reset();
-      newCaptcha();
+      generatedOtp = null;
+      if (otpBox) otpBox.style.display = 'none';
+      document.getElementById('email').readOnly = false;
+      submitBtn.textContent = currentLang === 'tr' ? 'Doğrulama Kodu Gönder' : 'Send Verification Code';
     }).catch(function () {
-      feedback.textContent = 'Bir şeyler ters gitti, lütfen tekrar deneyin.';
-      feedback.className = 'form-feedback error';
+      feedback.textContent = currentLang === 'tr' ? 'Mesaj gönderilemedi, lütfen tekrar deneyin.' : 'Could not send message, please try again.';
+      feedback.classList.add('error');
+      submitBtn.textContent = currentLang === 'tr' ? 'Kodu Onayla ve Mesajı Gönder' : 'Verify Code & Send Message';
     }).finally(function () {
       submitBtn.disabled = false;
     });
