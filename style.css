@@ -169,3 +169,14 @@ a{text-decoration:none;}
 .otp-input{max-width:180px;letter-spacing:.2em;font-weight:700;}
 .contact-form .form-control:read-only{opacity:.7;cursor:not-allowed;}
 
+.email-input-wrap{position:relative;display:flex;align-items:center;}
+.email-input-wrap .form-control{padding-right:125px;}
+.btn-resend{
+  position:absolute;right:8px;
+  background:rgba(255,122,51,.15);color:var(--orange);
+  border:1px solid rgba(255,122,51,.35);border-radius:8px;
+  font-size:.78rem;font-weight:600;padding:.3rem .65rem;
+  transition:background .2s ease, color .2s ease;
+}
+.btn-resend:hover:not(:disabled){background:var(--orange);color:#0b0c0f;}
+.btn-resend:disabled{opacity:.5;cursor:not-allowed;}
