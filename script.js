@@ -85,6 +85,59 @@ document.addEventListener('DOMContentLoaded', function () {
   var otpBox = document.getElementById('otpBox');
   var otpInput = document.getElementById('otpCode');
   var submitBtn = form.querySelector('button[type="submit"]');
+    var resendBtn = document.getElementById('resendOtpBtn');
+  var resendTimer = null;
+
+  function startResendCooldown() {
+    if (!resendBtn) return;
+    resendBtn.style.display = 'inline-block';
+    resendBtn.disabled = true;
+    var seconds = 10;
+    clearInterval(resendTimer);
+    resendTimer = setInterval(function () {
+      seconds--;
+      resendBtn.textContent = (currentLang === 'tr' ? 'Tekrar (' : 'Resend (') + seconds + 's)';
+      if (seconds <= 0) {
+        clearInterval(resendTimer);
+        resendBtn.disabled = false;
+        resendBtn.textContent = currentLang === 'tr' ? 'Tekrar Gönder' : 'Resend';
+      }
+    }, 1000);
+  }
+
+  if (resendBtn) {
+    resendBtn.addEventListener('click', function () {
+      var email = document.getElementById('email').value.trim();
+      if (!email) return;
+
+      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+      otpExpiresAt = Date.now() + 15 * 60 * 1000;
+      var expireTimeStr = new Date(otpExpiresAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+
+      resendBtn.disabled = true;
+      resendBtn.textContent = currentLang === 'tr' ? 'Gönderiliyor...' : 'Sending...';
+
+      emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_OTP_TEMPLATE_ID, {
+        email: email,
+        passcode: generatedOtp,
+        time: expireTimeStr
+      }).then(function () {
+        feedback.textContent = currentLang === 'tr'
+          ? 'Yeni doğrulama kodu e-posta adresinize tekrar gönderildi.'
+          : 'A new verification code has been resent to your email.';
+        feedback.className = 'form-feedback success';
+        startResendCooldown();
+      }).catch(function () {
+        feedback.textContent = currentLang === 'tr'
+          ? 'Kod tekrar gönderilemedi, lütfen bekleyip deneyin.'
+          : 'Failed to resend code, please try again.';
+        feedback.className = 'form-feedback error';
+        resendBtn.disabled = false;
+        resendBtn.textContent = currentLang === 'tr' ? 'Tekrar Gönder' : 'Resend';
+      });
+    });
+  }
+
 
   var generatedOtp = null;
   var otpExpiresAt = 0;
