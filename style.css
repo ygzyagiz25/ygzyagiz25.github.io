@@ -25,7 +25,6 @@ body{
 h1,h2,h3,.navbar-brand{font-family:'Sora', sans-serif;}
 a{text-decoration:none;}
 
-/* NAVBAR */
 #mainNav{
   background:rgba(11,12,15,.75);
   backdrop-filter:blur(10px);
@@ -51,7 +50,6 @@ a{text-decoration:none;}
 .nav-link:hover::after,.nav-link.active::after{width:100%;}
 .nav-link-contact{color:var(--orange)!important;}
 
-/* HERO */
 .hero{min-height:100vh;display:flex;align-items:center;padding-top:6rem;position:relative;overflow:hidden;}
 .hero::before{
   content:'';position:absolute;width:480px;height:480px;background:var(--orange);
@@ -84,13 +82,11 @@ a{text-decoration:none;}
   font-family:'Sora',sans-serif;font-size:3rem;font-weight:700;color:var(--text);
 }
 
-/* SECTIONS */
 .section{padding:6rem 0;}
 .section-alt{background:var(--bg-elev);}
 .section-label{color:var(--orange);font-weight:600;margin-bottom:.5rem;}
 .section-title{font-size:clamp(1.6rem,3vw,2.3rem);font-weight:700;max-width:30ch;}
 
-/* ABOUT */
 .about-text{color:var(--text-muted);margin-bottom:1.2rem;}
 .stat-chip-grid{display:flex;flex-direction:column;gap:.8rem;}
 .stat-chip{
@@ -99,7 +95,6 @@ a{text-decoration:none;}
 }
 .stat-chip i{color:var(--orange);font-size:1.2rem;}
 
-/* SKILLS */
 .skill-card{
   background:var(--bg-elev-2);border:1px solid var(--border);border-radius:var(--radius);
   padding:1.6rem 1rem;text-align:center;transition:border-color .2s ease, transform .2s ease;
@@ -107,7 +102,6 @@ a{text-decoration:none;}
 .skill-card:hover{border-color:var(--orange);transform:translateY(-4px);}
 .skill-icon{font-size:2.4rem;display:block;margin-bottom:.6rem;}
 
-/* PROJECTS */
 .project-card{
   background:var(--bg-elev-2);border:1px solid var(--border);border-radius:var(--radius);
   overflow:hidden;display:grid;grid-template-columns:1fr 1fr;
@@ -127,7 +121,6 @@ a{text-decoration:none;}
 .tag{background:rgba(255,122,51,.12);color:var(--orange);font-size:.8rem;font-weight:600;padding:.25rem .7rem;border-radius:999px;}
 @media (max-width:767px){.project-card{grid-template-columns:1fr;}}
 
-/* HOBBIES */
 .hobby-card{background:var(--bg-elev-2);border:1px solid var(--border);border-radius:var(--radius);padding:1.6rem;height:100%;}
 .hobby-emoji{font-size:2rem;display:block;margin-bottom:.6rem;}
 .hobby-card h3{font-size:1.1rem;margin-bottom:.4rem;}
@@ -136,7 +129,6 @@ a{text-decoration:none;}
 .lang-progress .progress-bar{background:var(--accent-gradient);}
 .lang-levels{display:flex;justify-content:space-between;font-size:.75rem;color:var(--text-muted);margin-top:.4rem;}
 
-/* CONTACT */
 .section-contact{background:var(--bg-elev);}
 .contact-form .form-label{color:var(--text-muted);font-weight:500;}
 .contact-form .form-control{background:var(--bg-elev-2);border:1px solid var(--border);color:var(--text);padding:.7rem .9rem;border-radius:10px;}
@@ -148,7 +140,6 @@ a{text-decoration:none;}
 .form-feedback.error{color:var(--red);}
 .form-feedback.success{color:var(--green);}
 
-/* FOOTER */
 .site-footer{border-top:1px solid var(--border);padding:1.6rem 0;}
 .footer-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;color:var(--text-muted);font-size:.9rem;}
 .footer-socials a{color:var(--text-muted);font-size:1.3rem;margin-left:1rem;transition:color .2s ease;}

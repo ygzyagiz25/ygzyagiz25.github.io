@@ -1,0 +1,5 @@
+<IfModule mod_authz_core.c>
+  <FilesMatch "^(config|smtp)\.php$">
+    Require all denied
+  </FilesMatch>
+</IfModule>
